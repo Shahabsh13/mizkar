@@ -48,7 +48,7 @@ String normalizeFa(String input) {
       }
     }
 
-    // اعراب و تنویین
+    // اعراب و تنوین
     if (c >= 0x064B && c <= 0x0652) continue;
     if (c == 0x0640) continue; // کشیده
 
