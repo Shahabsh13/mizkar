@@ -237,8 +237,8 @@ class _AssistantSheetState extends State<AssistantSheet> {
 
   Widget _bubble(_Message message) {
     final alignment = message.isUser
-        ? Alignment.centerRight
-        : Alignment.centerLeft;
+        ? Alignment.centerLeft
+        : Alignment.centerRight;
 
     return Align(
       alignment: alignment,
