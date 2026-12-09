@@ -1,0 +1,531 @@
+import 'package:flutter/material.dart';
+
+import '../../core/app_events.dart';
+import '../../core/dates.dart';
+import '../../core/project_templates.dart';
+import '../../core/services.dart';
+import '../../data/models/item.dart';
+import '../../data/models/project.dart';
+import '../widgets/common.dart';
+import 'item_editor_screen.dart';
+
+/// تب پروژه‌ها: فضاهای موضوعی و آیتم‌های بی‌پروژه.
+class ProjectsScreen extends StatelessWidget {
+  const ProjectsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ValueListenableBuilder<int>(
+        valueListenable: AppEvents.revision,
+        builder: (context, _, __) {
+          return RefreshIndicator(
+            onRefresh: () async => AppEvents.bump(),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 100),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
+                  child: Row(
+                    children: [
+                      Text(
+                        'پروژه‌ها و فضاها',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'پروژهٔ جدید',
+                        onPressed: () => _createProject(context),
+                        icon: const Icon(Icons.create_new_folder_outlined),
+                      ),
+                    ],
+                  ),
+                ),
+                const _ProjectList(),
+                const SectionHeader(
+                  title: 'بدون پروژه',
+                  icon: Icons.inbox_outlined,
+                ),
+                const _LooseItems(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _createProject(BuildContext context) async {
+    final template = await _pickTemplate(context);
+    if (template == null || !context.mounted) return;
+    await askProjectName(context, template: template);
+  }
+
+  /// انتخاب قالب پروژهٔ تازه.
+  Future<ProjectTemplate?> _pickTemplate(BuildContext context) {
+    return showModalBottomSheet<ProjectTemplate>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFFFBFAF7),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'قالب پروژه',
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              for (final template in projectTemplates)
+                ListTile(
+                  leading: Icon(_templateIcon(template.icon), size: 20),
+                  title: Text(template.name),
+                  subtitle: Text(
+                    template.description,
+                    style: Theme.of(sheetContext).textTheme.bodySmall,
+                  ),
+                  onTap: () => Navigator.pop(sheetContext, template),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+IconData _templateIcon(String key) {
+  switch (key) {
+    case 'work':
+      return Icons.work_outline;
+    case 'meeting':
+      return Icons.groups_outlined;
+    case 'journal':
+      return Icons.menu_book_outlined;
+    default:
+      return Icons.folder_outlined;
+  }
+}
+
+/// پرسیدن نام پروژه یا پوشه و ساخت آن.
+Future<void> askProjectName(
+  BuildContext context, {
+  String? parentId,
+  ProjectTemplate? template,
+}) async {
+  final controller = TextEditingController();
+  final name = await showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(parentId == null ? 'پروژهٔ جدید' : 'پوشهٔ جدید'),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        decoration: const InputDecoration(hintText: 'نام'),
+        onSubmitted: (value) => Navigator.pop(dialogContext, value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('انصراف'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, controller.text),
+          child: const Text('ساخت'),
+        ),
+      ],
+    ),
+  );
+  controller.dispose();
+  if (name == null || name.trim().isEmpty) return;
+  final project = await Services.projects.create(name, parentId: parentId);
+  if (template != null && template.items.isNotEmpty) {
+    await Services.projectTemplates.apply(template, project.id);
+  }
+}
+
+class _ProjectList extends StatelessWidget {
+  const _ProjectList();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Project>>(
+      future: Services.projects.roots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final projects = snapshot.data!;
+        if (projects.isEmpty) {
+          return const EmptyHint(
+            icon: Icons.folder_open_outlined,
+            text: 'هنوز پروژه‌ای نساخته‌اید. با آیکن پوشه در بالا شروع کنید.',
+          );
+        }
+        return Column(
+          children: [
+            for (final project in projects)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ProjectDetailScreen(project: project),
+                    ),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFEDEBE5)),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: Color(project.color).withOpacity(0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.folder_rounded,
+                            color: Color(project.color),
+                            size: 21,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                project.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.5,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  '${DualDate.persianDigits('${project.itemCount}')} مورد',
+                                  if (project.folderCount > 0)
+                                    '${DualDate.persianDigits('${project.folderCount}')} پوشه',
+                                ].join(' · '),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          iconSize: 18,
+                          onPressed: () => _confirmDelete(context, project),
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmDelete(BuildContext context, Project project) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('حذف «${project.name}»؟'),
+        content: const Text(
+          'آیتم‌های داخل پروژه حذف نمی‌شوند و به «بدون پروژه» منتقل می‌شوند.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('انصراف'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await Services.projects.delete(project.id);
+  }
+}
+
+/// ردیف یک پوشه در صفحهٔ پروژه.
+class _FolderRow extends StatelessWidget {
+  const _FolderRow({required this.project, required this.onTap});
+
+  final Project project;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFEDEBE5)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.folder_rounded,
+              size: 20,
+              color: Color(project.color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                project.name,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              DualDate.persianDigits('${project.itemCount}'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.chevron_left,
+              size: 18,
+              color: Color(0xFFB4B0A6),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LooseItems extends StatelessWidget {
+  const _LooseItems();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Item>>(
+      future: Services.items.withoutProject(),
+      builder: (context, snapshot) {
+        final items = snapshot.data ?? const <Item>[];
+        if (items.isEmpty) {
+          return const EmptyHint(
+            icon: Icons.inbox_outlined,
+            text: 'همهٔ اسناد در پروژه‌ها دسته‌بندی شده‌اند.',
+          );
+        }
+        return Column(
+          children: [
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
+                child: ItemCard(
+                  item: item,
+                  onTap: () => openItemEditor(context, item),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class ProjectDetailScreen extends StatelessWidget {
+  const ProjectDetailScreen({super.key, required this.project});
+
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(project.name),
+        actions: [
+          IconButton(
+            tooltip: 'پوشهٔ جدید',
+            onPressed: () => askProjectName(context, parentId: project.id),
+            icon: const Icon(Icons.create_new_folder_outlined),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'بیشتر',
+            onSelected: (value) {
+              if (value == 'move') _moveSheet(context, project);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'move',
+                child: Text('انتقال به پوشه…'),
+              ),
+            ],
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final item = await Services.items.create(projectId: project.id);
+          if (!context.mounted) return;
+          await openItemEditor(context, item);
+        },
+        child: const Icon(Icons.add),
+      ),
+      body: ValueListenableBuilder<int>(
+        valueListenable: AppEvents.revision,
+        builder: (context, _, __) {
+          return FutureBuilder<List<Object>>(
+            future: Future.wait<Object>([
+              Services.projects.childrenOf(project.id),
+              Services.items.byProject(project.id),
+            ]),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final folders = snapshot.data![0] as List<Project>;
+              final items = snapshot.data![1] as List<Item>;
+
+              if (folders.isEmpty && items.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text('این پروژه هنوز پوشه یا سندی ندارد.'),
+                  ),
+                );
+              }
+
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                children: [
+                  if (folders.isNotEmpty) ...[
+                    Text(
+                      'پوشه‌ها',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final folder in folders)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: _FolderRow(
+                          project: folder,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  ProjectDetailScreen(project: folder),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (items.isNotEmpty) const SizedBox(height: 10),
+                  ],
+                  if (items.isNotEmpty)
+                    Text(
+                      'اسناد',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  const SizedBox(height: 8),
+                  for (final item in items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: ItemCard(
+                        item: item,
+                        onTap: () => openItemEditor(context, item),
+                      ),
+                    ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  /// انتخاب پوشهٔ والد برای این پروژه (یا بازگشت به سطح اول).
+  Future<void> _moveSheet(BuildContext context, Project project) async {
+    final roots = await Services.projects.roots();
+    if (!context.mounted) return;
+    final navigator = Navigator.of(context);
+
+    final target = await showModalBottomSheet<String?>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFFFBFAF7),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    'انتقال «${project.name}» به',
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.folder_outlined, size: 20),
+                title: const Text('سطح اول'),
+                onTap: () => Navigator.pop(sheetContext, ''),
+              ),
+              for (final root in roots)
+                if (root.id != project.id && root.id != project.parentId)
+                  ListTile(
+                    leading: const Icon(Icons.folder, size: 20),
+                    title: Text(root.name),
+                    onTap: () => Navigator.pop(sheetContext, root.id),
+                  ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (target == null) return;
+    final parentId = target.isEmpty ? null : target;
+    final moved = await Services.projects.moveTo(project.id, parentId);
+    if (!context.mounted) return;
+    if (!moved) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انتقال انجام نشد.')),
+      );
+      return;
+    }
+    // پروژه دیگر در این فهرست نیست؛ به فهرست پروژه‌ها برگرد.
+    if (parentId != null) navigator.pop();
+  }
+}
