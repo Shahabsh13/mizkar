@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.shahabsh13.myarchive"
-    compileSdk = flutter.compileSdkVersion
+    // چند پلاگین تازه به SDK 37 نیاز دارند.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

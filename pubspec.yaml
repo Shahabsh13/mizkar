@@ -40,7 +40,8 @@ dependencies:
 
   # صدا
   record: ^7.1.2
-  just_audio: ^0.9.40
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
   pdfrx: ^3.6.0
   speech_to_text: ^7.5.0
 
