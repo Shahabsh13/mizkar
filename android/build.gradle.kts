@@ -19,15 +19,6 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// پلاگین‌های قدیمی خودشان compileSdk پایین دارند و با کتابخانه‌های تازه
-// خطای AAR metadata می‌دهند. همه را با compileSdk برنامه هم‌تراز می‌کنیم.
-subprojects {
-    afterEvaluate {
-        extensions.findByName("android")?.withGroovyBuilder {
-            setProperty("compileSdk", 36)
-        }
-    }
-}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

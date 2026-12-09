@@ -69,9 +69,9 @@ class _FilePreviewSheetState extends State<FilePreviewSheet> {
 
   /// جایگزینی محتوای فایل با نسخهٔ ویرایش‌شده، بدون تغییر شناسه و بلوک‌ها.
   Future<void> _replaceVersion() async {
-    final picked = await FilePicker.platform.pickFiles();
-    if (picked == null || picked.files.isEmpty) return;
-    final pickedFile = picked.files.first;
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty) return;
+    final pickedFile = picked.first;
     if (pickedFile.path == null) return;
 
     final updated = await Services.files.replaceContent(

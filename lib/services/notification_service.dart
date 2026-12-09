@@ -74,7 +74,7 @@ class NotificationService {
         ),
       );
       await _plugin.initialize(
-        settings,
+        settings: settings,
         onDidReceiveNotificationResponse: (response) =>
             _dispatch(response.payload, response.actionId),
       );
@@ -124,15 +124,13 @@ class NotificationService {
 
     try {
       await _plugin.zonedSchedule(
-        _idFor(task.id),
-        task.title,
-        'یادآور کار',
-        tz.TZDateTime.from(remindAt, tz.local),
-        const NotificationDetails(android: _androidDetails),
+        id: _idFor(task.id),
+        title: task.title,
+        body: 'یادآور کار',
+        scheduledDate: tz.TZDateTime.from(remindAt, tz.local),
+        notificationDetails: const NotificationDetails(android: _androidDetails),
         payload: task.id,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
       );
     } catch (error) {
       debugPrint('scheduleTask failed: $error');
@@ -141,7 +139,7 @@ class NotificationService {
 
   Future<void> cancelForTask(String taskId) async {
     try {
-      await _plugin.cancel(_idFor(taskId));
+      await _plugin.cancel(id: _idFor(taskId));
     } catch (error) {
       debugPrint('cancelForTask failed: $error');
     }

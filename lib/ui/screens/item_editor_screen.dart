@@ -301,9 +301,9 @@ class _ItemEditorScreenState extends State<ItemEditorScreen> {
   }
 
   Future<void> _addFileBlock() async {
-    final result = await FilePicker.platform.pickFiles();
-    if (result == null || result.files.isEmpty) return;
-    final file = result.files.first;
+    final result = await FilePicker.pickFiles();
+    if (result.isEmpty) return;
+    final file = result.first;
     if (file.path == null) return;
 
     final added = await Services.files.addFile(
