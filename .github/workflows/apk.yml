@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  apk:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+
+      - name: نصب Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: نصب Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+
+      - name: دریافت پکیج‌ها
+        run: flutter pub get
+
+      - name: تحلیل کد
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: ساخت APK دیباگ
+        run: flutter build apk --debug
+
+      - name: آپلود APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: myarchive-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
