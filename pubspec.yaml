@@ -36,7 +36,7 @@ dependencies:
   local_auth: ^2.3.0
   flutter_local_notifications: ^17.2.3
   timezone: ^0.9.4
-  flutter_timezone: ^1.0.8
+  flutter_timezone: ^5.1.1
 
   # صدا
   record: ^5.1.2
