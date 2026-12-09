@@ -39,7 +39,7 @@ dependencies:
   flutter_timezone: ^5.1.1
 
   # صدا
-  record: ^5.1.2
+  record: ^7.1.2
   just_audio: ^0.9.40
   pdfrx: ^3.6.0
   speech_to_text: ^7.5.0
