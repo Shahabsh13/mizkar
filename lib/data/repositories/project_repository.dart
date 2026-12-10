@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_ffi/sqflite_ffi.dart';
 
 import '../../core/app_events.dart';
 import '../../core/dates.dart';
@@ -64,10 +64,8 @@ class ProjectRepository {
   Future<Project> create(String name, {String? parentId}) async {
     final db = await _db;
     final now = DateTime.now();
-    final count = Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM projects'),
-        ) ??
-        0;
+    final countRows = await db.rawQuery('SELECT COUNT(*) AS c FROM projects');
+    final count = (countRows.first['c'] as int?) ?? 0;
     final project = Project(
       id: newId(),
       name: name.trim().isEmpty ? 'پروژهٔ بدون نام' : name.trim(),

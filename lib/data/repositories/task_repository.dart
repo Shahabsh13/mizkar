@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_ffi/sqflite_ffi.dart';
 
 import '../../core/app_events.dart';
 import '../../core/dates.dart';
@@ -233,12 +233,10 @@ class TaskRepository {
   Future<int> overdueCount() async {
     final db = await _db;
     final now = DualDate.toMs(DateTime.now());
-    return Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM tasks WHERE done = 0 AND due_at IS NOT NULL AND due_at < ?',
-            [now],
-          ),
-        ) ??
-        0;
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM tasks WHERE done = 0 AND due_at IS NOT NULL AND due_at < ?',
+      [now],
+    );
+    return (rows.first['c'] as int?) ?? 0;
   }
 }

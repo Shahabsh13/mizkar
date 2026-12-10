@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_ffi/sqflite_ffi.dart';
 
 import '../../core/text_normalizer.dart';
 import '../db/app_database.dart';

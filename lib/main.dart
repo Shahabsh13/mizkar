@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite_ffi/sqflite_ffi.dart';
 
 import 'app.dart';
 import 'core/services.dart';
@@ -9,6 +12,11 @@ import 'services/notification_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    // SQLite همراهِ اپ با FTS5 کامل. مسیر پیش‌فرض FFI روی اندروید و iOS
+    // قابل نوشتن نیست، پس پوشهٔ برنامه را می‌دهیم.
+    final support = await getApplicationSupportDirectory();
+    await databaseFactory.setDatabasesPath(p.join(support.path, 'databases'));
+
     await Services.init();
   } catch (error) {
     runApp(_BootFailureApp(message: '$error'));
