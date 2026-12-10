@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/dates.dart';
+import '../../core/theme.dart';
 import '../../data/models/task.dart';
 
 class TaskTile extends StatelessWidget {
@@ -51,9 +52,7 @@ class TaskTile extends StatelessWidget {
                       decoration: task.done
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
-                      color: task.done
-                          ? const Color(0xFF9A9A9A)
-                          : const Color(0xFF1B1D24),
+                      color: task.done ? AppTheme.subtle : AppTheme.ink,
                     ),
                   ),
                   if (showDate && task.dueAt != null)
@@ -64,16 +63,14 @@ class TaskTile extends StatelessWidget {
                           Icon(
                             Icons.alarm,
                             size: 12,
-                            color: overdue ? scheme.error : const Color(0xFF8A8F9C),
+                            color: overdue ? scheme.error : AppTheme.subtle,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             DualDate.dueLabel(task.dueAt),
                             style: TextStyle(
                               fontSize: 11,
-                              color: overdue
-                                  ? scheme.error
-                                  : const Color(0xFF8A8F9C),
+                              color: overdue ? scheme.error : AppTheme.subtle,
                             ),
                           ),
                           if (task.repeats) ...[
@@ -81,7 +78,7 @@ class TaskTile extends StatelessWidget {
                             const Icon(
                               Icons.repeat,
                               size: 12,
-                              color: Color(0xFF8A8F9C),
+                              color: AppTheme.subtle,
                             ),
                           ],
                         ],

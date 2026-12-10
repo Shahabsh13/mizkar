@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services.dart';
+import '../../core/theme.dart';
 import '../widgets/assistant_sheet.dart';
 import 'home_screen.dart';
 import 'item_editor_screen.dart';
@@ -58,7 +59,7 @@ class _RootShellState extends State<RootShell> {
             bottom: 14,
             child: FloatingActionButton.small(
               heroTag: 'assistant',
-              backgroundColor: Theme.of(context).colorScheme.primary,
+              backgroundColor: AppTheme.gold,
               foregroundColor: Colors.white,
               onPressed: () => AssistantSheet.show(context),
               child: const Icon(Icons.auto_awesome, size: 18),
@@ -74,7 +75,7 @@ class _RootShellState extends State<RootShell> {
         child: const Icon(Icons.add, size: 28),
       ),
       bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
+        color: AppTheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shape: const CircularNotchedRectangle(),
@@ -97,8 +98,8 @@ class _RootShellState extends State<RootShell> {
   Widget _navItem(int index) {
     final selected = _index == index;
     final color = selected
-        ? Theme.of(context).colorScheme.primary
-        : const Color(0xFF9A9A9A);
+        ? AppTheme.primary
+        : AppTheme.subtle;
     return InkWell(
       onTap: () => setState(() => _index = index),
       child: Column(

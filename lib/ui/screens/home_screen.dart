@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_events.dart';
 import '../../core/services.dart';
+import '../../core/theme.dart';
 import '../../data/models/item.dart';
 import '../../data/models/task.dart';
 import '../widgets/calendar_sheet.dart';
@@ -55,17 +56,17 @@ class HomeScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFEDEBE5)),
+                border: Border.all(color: AppTheme.border),
               ),
               child: Row(
                 children: const [
-                  Icon(Icons.search, size: 19, color: Color(0xFF8A8F9C)),
+                  Icon(Icons.search, size: 19, color: AppTheme.primary),
                   SizedBox(width: 10),
                   Text(
                     'جستجو در نام، متادیتا و متن فایل‌ها',
-                    style: TextStyle(fontSize: 13, color: Color(0xFF8A8F9C)),
+                    style: TextStyle(fontSize: 13, color: AppTheme.subtle),
                   ),
                 ],
               ),
@@ -166,9 +167,9 @@ class _OverdueSection extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFF0D9D2)),
+                border: Border.all(color: const Color(0xFFEBCFC2)),
               ),
               child: Column(
                 children: [
@@ -232,9 +233,9 @@ class _TodaySection extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppTheme.surface,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFEDEBE5)),
+                  border: Border.all(color: AppTheme.border),
                 ),
                 child: Column(
                   children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/dates.dart';
+import '../../core/theme.dart';
 import '../../data/models/item.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -22,8 +23,17 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 17, color: Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 6),
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: AppTheme.primarySoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 16, color: AppTheme.primary),
+            ),
+            const SizedBox(width: 8),
           ],
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const Spacer(),
@@ -46,13 +56,13 @@ class EmptyHint extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.6),
+        color: AppTheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFEDEBE5)),
+        border: Border.all(color: AppTheme.border),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: const Color(0xFFB4B0A6)),
+          Icon(icon, size: 20, color: AppTheme.gold),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodySmall),
@@ -98,9 +108,9 @@ class ItemCard extends StatelessWidget {
         width: width,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFEDEBE5)),
+          border: Border.all(color: AppTheme.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +125,7 @@ class ItemCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 if (item.isPinned)
-                  const Icon(Icons.push_pin, size: 13, color: Color(0xFFB08A3E)),
+                  const Icon(Icons.push_pin, size: 13, color: AppTheme.gold),
                 const Spacer(),
                 Text(
                   DualDate.relative(item.updatedAt),
@@ -128,7 +138,11 @@ class ItemCard extends StatelessWidget {
               item.displayTitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.ink,
+              ),
             ),
             if (item.preview.trim().isNotEmpty) ...[
               const SizedBox(height: 4),

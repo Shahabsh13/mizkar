@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/dates.dart';
+import '../../core/theme.dart';
 
 /// هدر تاریخ دوگانه؛ لمس آن تقویم را باز می‌کند.
 class DualDateHeader extends StatelessWidget {
@@ -15,7 +16,15 @@ class DualDateHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('آرشیو من', style: Theme.of(context).textTheme.bodySmall),
+        const Text(
+          'آرشیو من',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.primary,
+            letterSpacing: 1,
+          ),
+        ),
         const SizedBox(height: 4),
         InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -29,7 +38,7 @@ class DualDateHeader extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.expand_more, size: 20),
+                const Icon(Icons.expand_more, size: 20, color: AppTheme.gold),
               ],
             ),
           ),
